@@ -214,6 +214,8 @@ function startPortrait() {
       x: subject.left - bounds.left + subject.width * (1 - settings.scale) / 2, y: subject.top - bounds.top,
       subjectWidth: subject.width * settings.scale, subjectHeight: subject.height * settings.scale,
       pageTop: bounds.top + scrollY,
+      // On narrow screens the portrait sits below the text; wait until it is fully in view.
+      disperseStart: Math.max(bounds.top + scrollY - 64, subject.bottom + scrollY - innerHeight),
       distance: Math.min(innerHeight * .58, subject.height * .92),
     };
     canvas.width = Math.round(layout.width * ratio);
@@ -248,7 +250,7 @@ function startPortrait() {
     if (!redraw && (!animated || !visible) && lastScroll === scroll) return;
     lastScroll = scroll;
 
-    const progress = !animated ? 0 : settings.progress >= 0 ? settings.progress : clamp((scroll - Math.max(0, layout.pageTop - 64)) / layout.distance);
+    const progress = !animated ? 0 : settings.progress >= 0 ? settings.progress : clamp((scroll - Math.max(0, layout.disperseStart)) / layout.distance);
     const size = settings.size * layout.subjectWidth / (layout.compact ? 310 : 480);
     const idle = animated && visible ? Math.sin(now / 2300) * 1.18 : 0;
     const useGpu = animated;
